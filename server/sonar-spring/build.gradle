@@ -19,6 +19,7 @@ dependencies {
 
   compileOnlyApi 'jakarta.servlet:jakarta.servlet-api'
 
+  testImplementation 'jakarta.servlet:jakarta.servlet-api'
   testImplementation 'org.junit.jupiter:junit-jupiter-api'
   testImplementation 'org.assertj:assertj-core'
   testImplementation 'org.mockito:mockito-core'
