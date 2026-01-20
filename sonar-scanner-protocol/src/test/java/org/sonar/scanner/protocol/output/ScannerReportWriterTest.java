@@ -381,4 +381,98 @@ class ScannerReportWriterTest {
       .isInstanceOf(IllegalStateException.class)
       .hasMessage(String.format("Unable to copy sca file '%s' to sca folder", scaFile));
   }
+
+  @Test
+  void write_active_rules() {
+    ScannerReport.ActiveRule activeRule = ScannerReport.ActiveRule.newBuilder()
+      .setRuleRepository("java")
+      .setRuleKey("S1234")
+      .setSeverity(Constants.Severity.MAJOR)
+      .build();
+
+    underTest.writeActiveRules(List.of(activeRule));
+
+    File file = underTest.getFileStructure().activeRules();
+    assertThat(file).exists().isFile();
+    try (CloseableIterator<ScannerReport.ActiveRule> read = Protobuf.readStream(file, ScannerReport.ActiveRule.parser())) {
+      assertThat(read).toIterable().hasSize(1);
+    }
+  }
+
+  @Test
+  void append_component_issue() {
+    assertThat(underTest.hasComponentData(FileStructure.Domain.ISSUES, 1)).isFalse();
+
+    ScannerReport.Issue issue1 = ScannerReport.Issue.newBuilder()
+      .setMsg("first issue")
+      .build();
+    ScannerReport.Issue issue2 = ScannerReport.Issue.newBuilder()
+      .setMsg("second issue")
+      .build();
+
+    underTest.appendComponentIssue(1, issue1);
+    underTest.appendComponentIssue(1, issue2);
+
+    assertThat(underTest.hasComponentData(FileStructure.Domain.ISSUES, 1)).isTrue();
+    File file = underTest.getFileStructure().fileFor(FileStructure.Domain.ISSUES, 1);
+    assertThat(file).exists().isFile();
+    try (CloseableIterator<ScannerReport.Issue> read = Protobuf.readStream(file, ScannerReport.Issue.parser())) {
+      assertThat(Iterators.size(read)).isEqualTo(2);
+    }
+  }
+
+  @Test
+  void append_analysis_data() {
+    ScannerReport.AnalysisData analysisData = ScannerReport.AnalysisData.newBuilder()
+      .setKey("testKey")
+      .setMimeType("text/plain")
+      .build();
+
+    underTest.appendAnalysisData(analysisData);
+
+    File file = underTest.getFileStructure().analysisData();
+    assertThat(file).exists().isFile();
+    try (CloseableIterator<ScannerReport.AnalysisData> read = Protobuf.readStream(file, ScannerReport.AnalysisData.parser())) {
+      assertThat(read).toIterable().hasSize(1);
+    }
+  }
+
+  @Test
+  void get_source_file() {
+    File sourceFile = underTest.getSourceFile(1);
+
+    assertThat(sourceFile.getName()).isEqualTo("source-1.txt");
+    assertThat(sourceFile.getParentFile()).isEqualTo(temp);
+  }
+
+  @Test
+  void write_context_properties() {
+    ScannerReport.ContextProperty property = ScannerReport.ContextProperty.newBuilder()
+      .setKey("propKey")
+      .setValue("propValue")
+      .build();
+
+    underTest.writeContextProperties(List.of(property));
+
+    File file = underTest.getFileStructure().contextProperties();
+    assertThat(file).exists().isFile();
+    try (CloseableIterator<ScannerReport.ContextProperty> read = Protobuf.readStream(file, ScannerReport.ContextProperty.parser())) {
+      assertThat(read).toIterable().hasSize(1);
+    }
+  }
+
+  @Test
+  void write_analysis_warnings() {
+    ScannerReport.AnalysisWarning warning = ScannerReport.AnalysisWarning.newBuilder()
+      .setText("warning message")
+      .build();
+
+    underTest.writeAnalysisWarnings(List.of(warning));
+
+    File file = underTest.getFileStructure().analysisWarnings();
+    assertThat(file).exists().isFile();
+    try (CloseableIterator<ScannerReport.AnalysisWarning> read = Protobuf.readStream(file, ScannerReport.AnalysisWarning.parser())) {
+      assertThat(read).toIterable().hasSize(1);
+    }
+  }
 }
