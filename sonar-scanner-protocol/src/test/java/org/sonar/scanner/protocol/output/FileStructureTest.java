@@ -97,4 +97,99 @@ class FileStructureTest {
     FileStructure structure = new FileStructure(temp);
     assertThat(structure.scaDir()).exists().isDirectory().isEqualTo(sca);
   }
+
+  @Test
+  void analysisCache_hasTheCorrectName() throws Exception {
+    File dir = temp;
+    File file = new File(dir, "analysis-cache2.pb");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    FileStructure structure = new FileStructure(dir);
+    assertThat(structure.analysisCache()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void analysisLog_hasTheCorrectName() throws Exception {
+    File dir = temp;
+    File file = new File(dir, "analysis.log");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    FileStructure structure = new FileStructure(dir);
+    assertThat(structure.analysisLog()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void activeRules_hasTheCorrectName() throws Exception {
+    File dir = temp;
+    File file = new File(dir, "activerules.pb");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    FileStructure structure = new FileStructure(dir);
+    assertThat(structure.activeRules()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void adHocRules_hasTheCorrectName() throws Exception {
+    File dir = temp;
+    File file = new File(dir, "adhocrules.pb");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    FileStructure structure = new FileStructure(dir);
+    assertThat(structure.adHocRules()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void analysisWarnings_hasTheCorrectName() throws Exception {
+    File dir = temp;
+    File file = new File(dir, "analysis-warnings.pb");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    FileStructure structure = new FileStructure(dir);
+    assertThat(structure.analysisWarnings()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void analysisData_hasTheCorrectName() throws Exception {
+    File dir = temp;
+    File file = new File(dir, "analysis-data.pb");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    FileStructure structure = new FileStructure(dir);
+    assertThat(structure.analysisData()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void root_returnsTheDirectory() {
+    FileStructure structure = new FileStructure(temp);
+    assertThat(structure.root()).isEqualTo(temp);
+  }
+
+  @Test
+  void dependencyFilesArchive_hasTheCorrectName() throws Exception {
+    FileStructure structure = new FileStructure(temp);
+    File scaDir = structure.scaDir();
+    File file = new File(scaDir, "dependency-files.tar.xz");
+    FileUtils.write(file, "content", Charset.defaultCharset());
+
+    assertThat(structure.dependencyFilesArchive()).exists().isFile().isEqualTo(file);
+  }
+
+  @Test
+  void fileFor_allDomains() {
+    FileStructure structure = new FileStructure(temp);
+
+    assertThat(structure.fileFor(FileStructure.Domain.ISSUES, 1).getName()).isEqualTo("issues-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.EXTERNAL_ISSUES, 1).getName()).isEqualTo("external-issues-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.COMPONENT, 1).getName()).isEqualTo("component-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.MEASURES, 1).getName()).isEqualTo("measures-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.DUPLICATIONS, 1).getName()).isEqualTo("duplications-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.CPD_TEXT_BLOCKS, 1).getName()).isEqualTo("cpd-text-block-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.SYNTAX_HIGHLIGHTINGS, 1).getName()).isEqualTo("syntax-highlightings-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.CHANGESETS, 1).getName()).isEqualTo("changesets-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.SYMBOLS, 1).getName()).isEqualTo("symbols-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.COVERAGES, 1).getName()).isEqualTo("coverages-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.SOURCE, 1).getName()).isEqualTo("source-1.txt");
+    assertThat(structure.fileFor(FileStructure.Domain.SGNIFICANT_CODE, 1).getName()).isEqualTo("sgnificant-code-1.pb");
+    assertThat(structure.fileFor(FileStructure.Domain.CHANGED_LINES, 1).getName()).isEqualTo("changed-lines-1.pb");
+  }
 }
